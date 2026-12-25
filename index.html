@@ -68,7 +68,7 @@ h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:900}
 @media(max-width:420px){#board.b90>*{font-size:17px}}
 @media(min-width:680px){.b75{grid-template-columns:44px repeat(15,minmax(0,1fr));grid-template-rows:none;grid-auto-flow:row}#board>*{min-height:clamp(52px,7vw,84px);font-size:clamp(20px,2.6vw,32px)}}
 </style>
-<div class="tabs"><button id="tB">Tablero</button><button id="tC">Mi cartón</button><span id="count"></span></div>
+<div class="tabs"><button id="tB">Tablero</button><button id="tC">Mi cartón</button><span id="count"></span><button id="full" aria-pressed="false" aria-label="Pantalla completa"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg><span id="fullT">Pantalla completa</span></button></div>
 <div id="board"></div>
 <style>
 #card{display:grid;gap:6px;max-width:680px;margin:auto}
@@ -91,6 +91,28 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 <div class="foot" id="foot"><button id="undo">Deshacer</button><button id="reset">Nueva partida</button>
 </div>
 </main>
+<style>
+#full{display:flex;gap:8px;align-items:center;font-weight:700}
+@media(max-width:560px){body:not(.full) #fullT{display:none}}
+body.full{overflow:hidden}
+.full main{position:fixed;inset:0;max-width:none;margin:0;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:grid;gap:8px 12px;grid-template:"top mic tabs" auto "msg msg msg" auto "board board board" minmax(0,1fr)/minmax(0,1fr) auto auto;background:var(--bg)}
+.full main>*{margin:0}.full .tt,.full #room,.full #foot,.full #msg:not(.bad){display:none}
+.full .top{grid-area:top;grid-template-columns:auto minmax(0,1fr)}.full .ball{width:64px;height:64px;grid-row:auto}.full .ball b{width:46px;height:46px;font-size:25px}.full .ball small{font-size:11px}
+.full #prev{flex-wrap:nowrap;overflow:hidden}.full #prev>*{flex:none}
+.full #mic,.full #live{grid-area:mic;margin:0;min-height:48px;width:auto;font-size:16px;align-self:center;padding:6px 14px}
+.full .tabs{grid-area:tabs;flex-wrap:nowrap;align-self:center}.full #count{margin:0;white-space:nowrap}
+.full #msg{grid-area:msg}
+.full #board,.full #cw{grid-area:board;min-height:0;height:100%}
+.full #board{container-type:size}.full #board>*{min-height:0;height:100%}
+.full #board.b75{grid-template:repeat(5,minmax(0,1fr))/minmax(0,.7fr) repeat(15,minmax(0,1fr));grid-auto-flow:row}
+.full #board.b75>*{font-size:min(9cqh,3cqw)}
+.full #board.b90{grid-template:repeat(9,minmax(0,1fr))/repeat(10,minmax(0,1fr))}.full #board.b90>*{font-size:min(6cqh,4.600cqw)}
+.full #cw{display:flex;flex-direction:column;gap:8px}.full #card{flex:1;min-height:0;width:100%;max-width:900px;grid-auto-rows:minmax(0,1fr)}.full #card>*{min-height:0;height:100%}.full #cbar{margin:0 auto}
+@media(max-width:900px){.full main{grid-template:"top top" auto "mic tabs" auto "msg msg" auto "board board" minmax(0,1fr)/minmax(0,1fr) auto}}
+@media(max-width:560px){.full #count{display:none}.full .tabs{gap:6px}.full .tabs button{padding:6px 10px}.full #mic,.full #live{font-size:14px;padding:4px 8px;line-height:1.2}}
+@media(orientation:landscape) and (max-height:480px){.full main{grid-template:"top mic tabs" auto "msg msg msg" auto "board board board" minmax(0,1fr)/minmax(0,1fr) auto auto;gap:5px 8px}.full .ball{width:48px;height:48px}.full .ball b{width:36px;height:36px;font-size:19px}.full .ball small,.full #count{display:none}.full #mic,.full #live{font-size:14px;min-height:44px}}
+@media(orientation:portrait){.full #board.b75{grid-template:minmax(0,.8fr) repeat(15,minmax(0,1fr))/repeat(5,minmax(0,1fr));grid-auto-flow:column}.full #board.b75>*{font-size:min(3.800cqh,9cqw)}}
+</style>
 <style>
 #menu{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:var(--ink);overflow-y:auto}
 #menu>div{max-width:760px;margin:auto;padding:16px max(16px,3vw) 40px}
@@ -115,6 +137,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 <button id="rnew" class="mi main"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.500-6s6 2 6.500 6M18 7v6M15 10h6"/></svg><span><b id="rnewT">Crear sala</b><small id="rnewS">Diriges el juego y compartes el enlace</small></span></button>
 <button id="mB" class="mi "><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg><span><b id="mBT">Ver tablero</b><small id="mBS">Escucha los números y márcalos en rojo</small></span></button>
 <button id="mC" class="mi "><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span><b id="mCT">Mi cartón</b><small id="mCS">Escribe tus números o genera uno al azar</small></span></button>
+<button id="mF" class="mi "><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span><b>Pantalla completa</b><small>La cuadrícula ocupa toda la pantalla</small></span></button>
 <button id="mN" class="mi "><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6M20 5v6h-6"/></svg><span><b id="mNT">Nueva partida</b><small id="mNS">Borra los números marcados</small></span></button>
 </div>
 <form id="rform"><label for="rin">Entrar a una sala</label><input id="rin" inputmode="numeric" autocomplete="off" maxlength="80" placeholder="Número de 8 cifras"><button>Entrar</button></form>
@@ -378,7 +401,25 @@ function roomUI(){
 }
 const openMenu=()=>{$('mmsg').textContent='';if(!$('menu').open)$('menu').showModal();$('menu').scrollTop=0};
 const closeMenu=()=>{const o=$('menu').open;if(o)$('menu').close();return o};
-window.cerrarMenu=closeMenu; // botón Atrás de Android
+// ---- Pantalla completa ----
+// Si el navegador no la permite (iPhone), el tablero igual llena la ventana
+const isFull=()=>document.body.classList.contains('full'),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function setFull(on){
+  if(on===isFull())return;
+  document.body.classList.toggle('full',on);$('full').setAttribute('aria-pressed',on);$('full').setAttribute('aria-label',on?'Salir de pantalla completa':'Pantalla completa');$('fullT').textContent=on?'Salir':'Pantalla completa';
+  const e=document.documentElement;
+  try{
+    if(window.AndroidVoz)AndroidVoz.full?.(on);
+    else if(on){const q=(e.requestFullscreen||e.webkitRequestFullscreen)?.call(e);q?.catch?.(()=>{})}
+    else if(fsEl()){const q=(document.exitFullscreen||document.webkitExitFullscreen)?.call(document);q?.catch?.(()=>{})}
+  }catch(x){}
+  if(on&&!lock)try{navigator.wakeLock?.request('screen').then(l=>{lock=l}).catch(()=>{})}catch(x){}
+  if(!on&&lock&&!listening){lock.release().catch(()=>{});lock=null}
+}
+for(const v of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(v,()=>{if(!fsEl())setFull(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').open)setFull(false)});
+$('full').onclick=()=>setFull(!isFull());$('mF').onclick=()=>{closeMenu();setFull(true)};
+window.cerrarMenu=()=>{if(closeMenu())return true;if(isFull()){setFull(false);return true}return false}; // botón Atrás de Android
 $('mopen').onclick=openMenu;$('mclose').onclick=closeMenu;
 $('mB').onclick=()=>{S.tab='B';draw();closeMenu()};$('mC').onclick=()=>{S.tab='C';draw();closeMenu()};
 let armN=0;
