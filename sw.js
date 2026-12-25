@@ -1,4 +1,4 @@
-const C='bingo-2',F=['./','index.html','mqtt.min.js','rubik.woff2','icon-192.png','manifest.webmanifest'];
+const C='bingo-3',F=['./','index.html','mqtt.min.js','rubik.woff2','icon-192.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;

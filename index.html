@@ -25,6 +25,8 @@ button{min-height:44px;border:0;border-radius:10px;background:var(--soft);paddin
 .ball b{width:70px;height:70px;border-radius:50%;background:#fff;color:#1b1712;display:grid;place-content:center;text-align:center;font-size:38px;font-weight:900;line-height:.95}
 .ball small{display:block;font-size:14px;font-weight:700}
 h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:900}
+.tt{display:flex;gap:10px;align-items:center;justify-content:space-between}.tt button{flex:none;display:flex;gap:8px;align-items:center;font-weight:700;background:var(--ink);color:var(--bg)}
+@media(max-width:420px){.ball{width:84px;height:84px}.ball b{width:58px;height:58px;font-size:31px}.top{column-gap:12px}h1{font-size:24px}}
 #prev{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:32px}
 #prev i{font-style:normal;font-weight:700;background:var(--cell);border-radius:99px;padding:3px 11px}
 #mic{width:100%;margin:14px 0 6px;min-height:60px;font-size:20px;font-weight:700;background:var(--ink);color:var(--bg)}
@@ -32,7 +34,7 @@ h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:900}
 #msg{margin:0 0 12px;min-height:24px;overflow-wrap:anywhere}
 #msg.bad{background:var(--cell);border-radius:10px;padding:10px 14px}
 </style>
-<div class="top"><div class="ball"><b id="last">–</b></div><h1>Bingo al oído</h1><div id="prev"></div></div>
+<div class="top"><div class="ball"><b id="last">–</b></div><div class="tt"><h1>Bingo al oído</h1><button id="mopen" aria-haspopup="dialog"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 2h18M1 8h18M1 14h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Menú</button></div><div id="prev"></div></div>
 <button id="mic" aria-pressed="false">Escuchar los números</button>
 <p id="live" hidden></p>
 <p id="msg" role="status">Toca un número para marcarlo o desmarcarlo.</p>
@@ -46,12 +48,9 @@ h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:900}
 #code{font-size:30px;font-weight:900;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
 #rform{display:flex;flex-wrap:wrap;gap:8px}#rweb{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#rweb input{flex:1 1 240px;width:auto}
 </style>
-<section id="room" aria-label="Sala">
-<p id="rtxt"><b>Juega con más personas.</b> Crea una sala y comparte el enlace, o entra con un número de sala.</p>
-<button id="rnew" class="main">Crear sala</button>
-<form id="rform"><input id="rin" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="Número de sala" aria-label="Número de sala"><button>Entrar</button></form>
+<section id="room" aria-label="Sala" hidden>
+<p id="rtxt"></p>
 <div id="code" hidden></div><a id="rwa" target="_blank" rel="noopener" hidden>Compartir por WhatsApp</a><button id="rcopy" hidden>Copiar enlace</button><button id="rout" hidden>Salir</button>
-<label id="rweb" hidden>Dirección web para el enlace <input id="rurl" type="url" placeholder="https://…"></label>
 </section>
 <style>
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
@@ -90,10 +89,42 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 .tips{margin-top:16px;max-width:68ch}
 </style>
 <div class="foot" id="foot"><button id="undo">Deshacer</button><button id="reset">Nueva partida</button>
-<label>Bolas <select id="mode"><option value="75">75 (B-I-N-G-O)</option><option value="90">90</option></select></label>
-<label><input type="checkbox" id="dig"> Cantan cifra por cifra (“tres, cinco” es 35)</label></div>
-<p class="tips" id="tips">También entiende “desmarca treinta y cinco” y “deshacer”. Deja el aparato cerca de quien canta y mantén la pantalla encendida.</p>
+</div>
 </main>
+<style>
+#menu{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:var(--ink);overflow-y:auto}
+#menu>div{max-width:760px;margin:auto;padding:16px max(16px,3vw) 40px}
+#menu header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+#menu h2{margin:0;font-size:clamp(28px,6vw,42px);font-weight:900;line-height:1.05}#menu h3{margin:26px 0 8px;font-size:19px}
+.ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}
+.mi{display:flex;gap:14px;align-items:center;text-align:left;background:var(--cell);border-radius:14px;padding:14px 16px;min-height:78px}
+.mi svg{flex:none}.mi b{display:block;font-size:19px;line-height:1.2}.mi small{font-size:15px;line-height:1.3;display:block}
+.mi.main{background:var(--red);color:#fff}
+#rform{background:var(--cell);border-radius:14px;padding:14px 16px;margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#rform label{font-weight:700;font-size:19px;flex:1 1 190px}
+#rin,#rurl{min-height:48px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);padding:0 12px;flex:1 1 150px;max-width:100%}
+#rform button{min-height:48px;background:var(--ink);color:var(--bg);font-weight:700;padding-inline:20px}
+#mmsg:empty{display:none}#mmsg{background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;margin:10px 0 0;overflow-wrap:anywhere}
+#sets{display:grid;gap:6px}#sets label{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:44px}#sets label:has(#dig){flex-wrap:nowrap}
+#sets select{min-height:44px;border:0;border-radius:10px;background:var(--cell);padding:0 10px}
+#menu ol{margin:0;padding-left:22px;max-width:62ch}#menu li{margin-bottom:6px}
+</style>
+<dialog id="menu" aria-labelledby="mh"><div>
+<header><h2 id="mh">Bingo al oído</h2><button id="mclose">Cerrar</button></header>
+<div class="ms">
+<button id="rnew" class="mi main"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.500-6s6 2 6.500 6M18 7v6M15 10h6"/></svg><span><b id="rnewT">Crear sala</b><small id="rnewS">Diriges el juego y compartes el enlace</small></span></button>
+<button id="mB" class="mi "><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg><span><b id="mBT">Ver tablero</b><small id="mBS">Escucha los números y márcalos en rojo</small></span></button>
+<button id="mC" class="mi "><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span><b id="mCT">Mi cartón</b><small id="mCS">Escribe tus números o genera uno al azar</small></span></button>
+<button id="mN" class="mi "><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6M20 5v6h-6"/></svg><span><b id="mNT">Nueva partida</b><small id="mNS">Borra los números marcados</small></span></button>
+</div>
+<form id="rform"><label for="rin">Entrar a una sala</label><input id="rin" inputmode="numeric" autocomplete="off" maxlength="80" placeholder="Número de 8 cifras"><button>Entrar</button></form>
+<p id="mmsg" role="alert"></p>
+<section id="setw"><h3>Ajustes</h3><div id="sets"><label>Bolas <select id="mode"><option value="75">75 (B-I-N-G-O)</option><option value="90">90</option></select></label><label><input type="checkbox" id="dig"> Cantan cifra por cifra (“tres, cinco” es 35)</label><label id="rweb" hidden>Dirección web para el enlace <input id="rurl" type="url" placeholder="https://…"></label></div></section>
+<h3>Cómo se juega</h3>
+<ol><li>Quien dirige crea la sala y comparte el enlace por WhatsApp.</li><li>Toca “Escuchar los números” y deja el aparato cerca de quien canta.</li><li>Si se marca uno por error, tócalo para quitarlo, di “desmarca treinta y cinco” o “deshacer”.</li><li>Los invitados ven los números en rojo y su cartón se marca solo.</li><li>Quien dirige debe mantener la pantalla encendida.</li></ol>
+<h3>Invita a más personas</h3>
+<a id="mapp" class="mi" style="color:inherit;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=Juega%20bingo%20aqu%C3%AD%3A%20https%3A%2F%2Fperkrater.github.io%2Fbingo%2F"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7h16v-7M12 15V3M8 7l4-4 4 4"/></svg><span><b>Compartir la app por WhatsApp</b><small>Envía el enlace de la página, sin número de sala</small></span></a>
+</div></dialog>
 <script src="mqtt.min.js"></script>
 <script>
 /*PARSER*/
@@ -142,7 +173,7 @@ let S={mode:75,called:[],dig:false,tab:'B',cards:{}},hist=[],editing=false,fresh
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(own?{...S,...own}:S))}catch(e){}};
 const letter=n=>S.mode===75?'BINGO'[Math.floor((n-1)/15)]:'';
-const say=(s,bad)=>{$('msg').textContent=s;$('msg').className=bad?'bad':''};
+const say=(s,bad)=>{if($('menu').open)$('mmsg').textContent=bad?s:'';$('msg').textContent=s;$('msg').className=bad?'bad':''};
 const push=()=>{hist.push([...S.called]);if(hist.length>200)hist.shift()};
 function setN(n,on){
   const has=S.called.includes(n);if(has===on)return false;
@@ -332,12 +363,12 @@ async function leave(quiet){
 const webBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:/^https:\/\/\S+$/.test(S.web||'')?S.web.split('#')[0]:'https://perkrater.github.io/bingo/';
 function roomUI(){
   const g=role==='guest',h=role==='host',on=!!role;
-  $('mic').hidden=g;$('live').hidden=!g;$('foot').hidden=g;$('tips').hidden=g;
-  $('rnew').hidden=on;$('rform').hidden=on;$('code').hidden=!on;$('rwa').hidden=!on;$('rout').hidden=!on;
+  $('mic').hidden=g;$('live').hidden=!g;$('foot').hidden=g;$('setw').hidden=g;$('mN').hidden=g;$('room').hidden=!on;
+  $('rnew').hidden=g;$('rnewT').textContent=h?'Mi sala '+pretty(code):'Crear sala';$('rnewS').textContent=h?'Ver el número y compartir el enlace':'Diriges el juego y compartes el enlace';$('rform').hidden=on;$('code').hidden=!on;$('rwa').hidden=!on;$('rout').hidden=!on;
   const base=webBase(),link=base?base+'#sala-'+code:'';
   $('rcopy').hidden=!on;$('rcopy').textContent=link?'Copiar enlace':'Copiar número';
   $('rweb').hidden=!h||/^https?:$/.test(location.protocol);
-  if(!on){$('rtxt').innerHTML='<b>Juega con más personas.</b> Crea una sala y comparte el enlace, o entra con un número de sala.';return}
+  if(!on)return;
   $('code').textContent=pretty(code);$('rout').textContent=h?'Cerrar sala':'Salir';
   const msg=`Sigue el bingo en vivo. Sala ${pretty(code)}`+(link?`\n${link}`:'');
   $('rwa').href='https://wa.me/?text='+encodeURIComponent(msg);$('rcopy').dataset.t=link||pretty(code);
@@ -345,8 +376,16 @@ function roomUI(){
   $('rtxt').textContent=!online()?'Conectando…':h?'Diriges la sala. '+(p?who[0].toUpperCase()+who.slice(1)+'.':'Comparte el enlace para que entren.'):'Estás en la sala.'+(p?' '+who[0].toUpperCase()+who.slice(1)+'.':'');
   if(g)$('live').textContent=ended?'La sala se cerró':!online()?'Conectando…':!lastMsg?'Esperando a quien dirige la sala':Date.now()-lastMsg>40000?'Sin señal de quien dirige':'En vivo: los números se marcan solos';
 }
-$('rnew').onclick=()=>host();
-$('rform').onsubmit=e=>{e.preventDefault();const c=($('rin').value.match(/sala-(\d{8})/)||[])[1]||$('rin').value.replace(/\D/g,'');if(c.length!==8)return say('El número de sala tiene 8 cifras.',true);$('rin').value='';$('rin').blur();join(c)};
+const openMenu=()=>{$('mmsg').textContent='';if(!$('menu').open)$('menu').showModal();$('menu').scrollTop=0};
+const closeMenu=()=>{const o=$('menu').open;if(o)$('menu').close();return o};
+window.cerrarMenu=closeMenu; // botón Atrás de Android
+$('mopen').onclick=openMenu;$('mclose').onclick=closeMenu;
+$('mB').onclick=()=>{S.tab='B';draw();closeMenu()};$('mC').onclick=()=>{S.tab='C';draw();closeMenu()};
+let armN=0;
+$('mN').onclick=()=>{const t=x=>$('mNS').textContent=x;if(S.called.length&&!armN){t('Toca otra vez para borrar todo');armN=setTimeout(()=>{armN=0;t('Borra los números marcados')},3500);return}
+  clearTimeout(armN);armN=0;t('Borra los números marcados');if(S.called.length){push();S.called=[]}S.tab='B';draw();closeMenu();say('Partida nueva. Si fue un error, toca Deshacer.')};
+$('rnew').onclick=async()=>{if(role!=='host')await host();if(role==='host'){S.tab='B';draw();closeMenu();window.scrollTo(0,0);say('Comparte el enlace y toca “Escuchar los números” para empezar.')}};
+$('rform').onsubmit=e=>{e.preventDefault();const c=($('rin').value.match(/sala-(\d{8})/)||[])[1]||$('rin').value.replace(/\D/g,'');if(c.length!==8)return say('El número de sala tiene 8 cifras.',true);$('rin').value='';$('rin').blur();closeMenu();join(c)};
 let armR=0;
 $('rout').onclick=()=>{if(role==='host'&&!armR){$('rout').textContent='Toca otra vez para cerrarla';armR=setTimeout(()=>{armR=0;roomUI()},3500);return}clearTimeout(armR);armR=0;leave()};
 $('rcopy').onclick=async()=>{const t=$('rcopy').dataset.t;try{await navigator.clipboard.writeText(t);say('Copiado: '+t)}catch(e){say('Cópialo a mano: '+t)}};
@@ -361,6 +400,6 @@ async function route(){
 window.addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&role){clients.forEach(c=>{if(!c.connected)c.reconnect();else if(role==='guest')c.publish(topic('hola'),me)});if(role==='host')send();roomUI()}});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-draw();roomUI();route();
+draw();roomUI();route().then(()=>{if(!role&&!S.called.length)openMenu()});
 }
 </script></body></html>
