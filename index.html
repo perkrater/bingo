@@ -260,9 +260,9 @@ $('mic').onclick=()=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&listening){commit();stop('Se pausó al salir de la pantalla. Toca el botón para seguir.')}});
 
 // ---- Salas ----
-// La sala viaja por dos servidores MQTT públicos a la vez. Quien dirige firma cada
+// La sala viaja por varios servidores MQTT públicos a la vez; el tercero usa el puerto 443, para redes que bloquean los otros. Quien dirige firma cada
 // mensaje y el número de sala sale de su clave, así nadie más puede cantar números en ella.
-const BROKERS=window.__brokers||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const BROKERS=window.__brokers||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://public:public@public.cloud.shiftr.io'];
 const HK=KEY+'-sala',enc=new TextEncoder(),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const EC={name:'ECDSA',namedCurve:'P-256'},SG={name:'ECDSA',hash:'SHA-256'};
 const me=Math.random().toString(36).slice(2,12),pretty=c=>c.slice(0,4)+' '+c.slice(4);
