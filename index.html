@@ -329,7 +329,7 @@ async function leave(quiet){
   else if(role==='guest'){drop();role='';Object.assign(S,own);own=null;hist=[];if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
   if(!quiet){draw();roomUI();say('Saliste de la sala.')}
 }
-const webBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:/^https:\/\/\S+$/.test(S.web||'')?S.web.split('#')[0]:'';
+const webBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:/^https:\/\/\S+$/.test(S.web||'')?S.web.split('#')[0]:'https://perkrater.github.io/bingo/';
 function roomUI(){
   const g=role==='guest',h=role==='host',on=!!role;
   $('mic').hidden=g;$('live').hidden=!g;$('foot').hidden=g;$('tips').hidden=g;
@@ -350,7 +350,7 @@ $('rform').onsubmit=e=>{e.preventDefault();const c=($('rin').value.match(/sala-(
 let armR=0;
 $('rout').onclick=()=>{if(role==='host'&&!armR){$('rout').textContent='Toca otra vez para cerrarla';armR=setTimeout(()=>{armR=0;roomUI()},3500);return}clearTimeout(armR);armR=0;leave()};
 $('rcopy').onclick=async()=>{const t=$('rcopy').dataset.t;try{await navigator.clipboard.writeText(t);say('Copiado: '+t)}catch(e){say('Cópialo a mano: '+t)}};
-$('rurl').value=S.web||'';$('rurl').oninput=e=>{S.web=e.target.value.trim();save();roomUI()};
+$('rurl').value=S.web||'https://perkrater.github.io/bingo/';$('rurl').oninput=e=>{S.web=e.target.value.trim();save();roomUI()};
 const fromHash=()=>(location.hash.match(/^#sala-(\d{8})$/)||[])[1];
 async function route(){
   let sv=null;try{sv=JSON.parse(localStorage.getItem(HK))}catch(e){}
