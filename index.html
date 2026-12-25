@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Bingo al oído</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffcf33">
+<meta property="og:title" content="Bingo al oído"><meta property="og:description" content="Sigue el bingo en vivo: los números cantados aparecen en rojo.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>@font-face{font-family:Rubik;src:url(rubik.woff2) format("woff2");font-weight:300 900}</style>
+<style>
+:root{--bg:#ffcf33;--ink:#1b1712;--cell:#fffdf6;--soft:#f2bb12;--red:#d4001f}
+@supports(color:light-dark(red,red)){:root{color-scheme:light dark;--bg:light-dark(#ffcf33,#221d14);--ink:light-dark(#1b1712,#fff3d1);--cell:light-dark(#fffdf6,#3a3225);--soft:light-dark(#f2bb12,#312a1e)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:1240px;margin:auto;padding:14px max(16px,2vw) 32px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;background:var(--soft);padding:8px 14px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.ball{grid-row:span 2;width:104px;height:104px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+.ball b{width:70px;height:70px;border-radius:50%;background:#fff;color:#1b1712;display:grid;place-content:center;text-align:center;font-size:38px;font-weight:900;line-height:.95}
+.ball small{display:block;font-size:14px;font-weight:700}
+h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:900}
+#prev{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:32px}
+#prev i{font-style:normal;font-weight:700;background:var(--cell);border-radius:99px;padding:3px 11px}
+#mic{width:100%;margin:14px 0 6px;min-height:60px;font-size:20px;font-weight:700;background:var(--ink);color:var(--bg)}
+#mic.on{background:var(--red);color:#fff}
+#msg{margin:0 0 12px;min-height:24px;overflow-wrap:anywhere}
+#msg.bad{background:var(--cell);border-radius:10px;padding:10px 14px}
+</style>
+<div class="top"><div class="ball"><b id="last">–</b></div><h1>Bingo al oído</h1><div id="prev"></div></div>
+<button id="mic" aria-pressed="false">Escuchar los números</button>
+<p id="live" hidden></p>
+<p id="msg" role="status">Toca un número para marcarlo o desmarcarlo.</p>
+<style>
+#live{margin:14px 0 6px;min-height:60px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:19px;font-weight:700;display:grid;place-items:center;text-align:center;padding:8px 14px}
+#room{background:var(--cell);border-radius:14px;padding:14px 16px;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#room>*{margin:0}#room p{flex:1 1 220px}
+#room input{min-height:44px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);padding:0 12px;width:170px;max-width:100%}
+#room .main{background:var(--red);color:#fff;font-weight:700}
+#room a{display:inline-grid;place-items:center;min-height:44px;border-radius:10px;padding:8px 16px;background:#0b7a3b;color:#fff;font-weight:700;text-decoration:none}
+#code{font-size:30px;font-weight:900;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#rform{display:flex;flex-wrap:wrap;gap:8px}#rweb{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#rweb input{flex:1 1 240px;width:auto}
+</style>
+<section id="room" aria-label="Sala">
+<p id="rtxt"><b>Juega con más personas.</b> Crea una sala y comparte el enlace, o entra con un número de sala.</p>
+<button id="rnew" class="main">Crear sala</button>
+<form id="rform"><input id="rin" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="Número de sala" aria-label="Número de sala"><button>Entrar</button></form>
+<div id="code" hidden></div><a id="rwa" target="_blank" rel="noopener" hidden>Compartir por WhatsApp</a><button id="rcopy" hidden>Copiar enlace</button><button id="rout" hidden>Salir</button>
+<label id="rweb" hidden>Dirección web para el enlace <input id="rurl" type="url" placeholder="https://…"></label>
+</section>
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#count{margin-left:auto;font-weight:700}
+#board{display:grid;gap:5px}
+#board>*{min-height:44px;border-radius:9px;display:grid;place-items:center;padding:0;font-weight:700;font-size:20px}
+#board button{background:var(--cell)}
+#board button.on,#card button.on{background:var(--red);color:#fff;font-weight:900}
+#board button.new{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.25)}}
+#board .h{font-size:28px;font-weight:900;min-height:36px}
+.b75{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(15,auto);grid-auto-flow:column}
+.b90{grid-template-columns:repeat(10,minmax(0,1fr))}
+@media(max-width:420px){#board.b90>*{font-size:17px}}
+@media(min-width:680px){.b75{grid-template-columns:44px repeat(15,minmax(0,1fr));grid-template-rows:none;grid-auto-flow:row}#board>*{min-height:clamp(52px,7vw,84px);font-size:clamp(20px,2.6vw,32px)}}
+</style>
+<div class="tabs"><button id="tB">Tablero</button><button id="tC">Mi cartón</button><span id="count"></span></div>
+<div id="board"></div>
+<style>
+#card{display:grid;gap:6px;max-width:680px;margin:auto}
+#card>*{width:100%;border:0;border-radius:10px;background:var(--cell);text-align:center;padding:0;font-weight:700;display:grid;place-items:center}
+.c75{grid-template-columns:repeat(5,minmax(0,1fr))}.c75>*{min-height:clamp(54px,12vw,96px);font-size:clamp(22px,5vw,40px)}
+.c90{grid-template-columns:repeat(9,minmax(0,1fr))}.c90>*{min-height:clamp(48px,9vw,80px);font-size:clamp(16px,4vw,30px)}
+#card .h{background:none;min-height:36px;font-weight:900}
+#card .free{background:var(--red);color:#fff;font-size:15px}#card .none{background:var(--soft)}
+#card input.err{outline:3px solid var(--red)}
+#cbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:680px;margin:12px auto 0}
+</style>
+<section id="cw" hidden><div id="card"></div><div id="cbar"><button id="edit">Editar cartón</button><button id="rand">Cartón al azar</button><span id="left"></span></div></section>
+<style>
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.foot label{display:flex;align-items:center;gap:8px;min-height:44px}
+.foot select{min-height:44px;border:0;border-radius:10px;background:var(--soft);padding:0 10px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+.tips{margin-top:16px;max-width:68ch}
+</style>
+<div class="foot" id="foot"><button id="undo">Deshacer</button><button id="reset">Nueva partida</button>
+<label>Bolas <select id="mode"><option value="75">75 (B-I-N-G-O)</option><option value="90">90</option></select></label>
+<label><input type="checkbox" id="dig"> Cantan cifra por cifra (“tres, cinco” es 35)</label></div>
+<p class="tips" id="tips">También entiende “desmarca treinta y cinco” y “deshacer”. Deja el aparato cerca de quien canta y mantén la pantalla encendida.</p>
+</main>
+<script src="mqtt.min.js"></script>
+<script>
+/*PARSER*/
+const W={cero:0,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+// Convierte lo escuchado en órdenes: {n, off} o {undo}
+function parse(text,max,byDigit){
+  const t=norm(text).match(/\d+|[a-z]+/g)||[],raw=[];let off=false;
+  const val=x=>x===undefined?NaN:/^\d/.test(x)?+x:x in W?W[x]:NaN;
+  for(let i=0;i<t.length;i++){
+    const x=t[i];
+    if(/^(desmarc|quit|borr)/.test(x)){off=true;continue}
+    if(/^marc/.test(x)){off=false;continue}
+    if(/^deshac/.test(x)){raw.push({undo:true});continue}
+    if(/^\d{4,}$/.test(x)&&x.length%2===0){for(let k=0;k<x.length;k+=2)raw.push({n:+x.slice(k,k+2),off});off=false;continue}
+    let n=val(x);if(isNaN(n))continue;
+    const isWord=!/^\d/.test(x);
+    if((n>=20&&n%10===0||n===10)&&n<100){
+      let j=i+1;const y=t[j]==='y'||t[j]==='i';if(y)j++;
+      const u=t[j]==='un'&&y?1:val(t[j]);
+      if(u>=1&&u<=9&&(y||isWord&&!/^\d/.test(t[j]))){n+=u;i=j}
+    }
+    raw.push({n,off,one:n<10&&!/^0\d/.test(x)});off=false;
+  }
+  // "35, tres cinco" y "tres cinco, 35" son el mismo número
+  const out=[];
+  for(let i=0;i<raw.length;i++){
+    const a=raw[i],b=raw[i+1],c=raw[i+2],p=out[out.length-1];
+    if(a.one&&b&&b.one){
+      const v=a.n*10+b.n;
+      if(v>=10&&(p&&p.n===v||c&&c.n===v)){if(c&&c.n===v)c.off=c.off||a.off;i++;continue}
+      if(byDigit&&v>=1){out.push({n:v,off:a.off});i++;continue}
+    }
+    out.push(a);
+  }
+  return out.filter(o=>o.undo||o.n>=1&&o.n<=max).map(o=>o.undo?{undo:true}:{n:o.n,off:!!o.off});
+}
+// Android reenvía la misma frase cada vez más larga: se queda con la última versión
+function joinResults(list){
+  return list.filter((s,i)=>{const a=norm(s).trim(),b=i+1<list.length?norm(list[i+1]).trim():null;return a&&!(b!==null&&b.startsWith(a))}).join(' , ');
+}
+/*FIN*/
+{
+const $=i=>document.getElementById(i),KEY='bingo-oido-1';
+let S={mode:75,called:[],dig:false,tab:'B',cards:{}},hist=[],editing=false,fresh=0,role='',own=null; // role: '' solo, 'host' dirige, 'guest' sigue
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(own?{...S,...own}:S))}catch(e){}};
+const letter=n=>S.mode===75?'BINGO'[Math.floor((n-1)/15)]:'';
+const say=(s,bad)=>{$('msg').textContent=s;$('msg').className=bad?'bad':''};
+const push=()=>{hist.push([...S.called]);if(hist.length>200)hist.shift()};
+function setN(n,on){
+  const has=S.called.includes(n);if(has===on)return false;
+  push();S.called=on?[...S.called,n]:S.called.filter(x=>x!==n);fresh=on?n:0;return true;
+}
+function undo(){if(hist.length){S.called=hist.pop();fresh=0;draw()}}
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+function randomCard(){
+  const pick=(a,k)=>{a=[...a];const r=[];while(r.length<k)r.push(a.splice(Math.random()*a.length|0,1)[0]);return r.sort((x,y)=>x-y)};
+  const c=[];
+  if(S.mode===75){for(let k=0;k<5;k++)pick(range(k*15+1,k*15+15),5).forEach((n,r)=>c[r*5+k]=n);c[12]=0;return c}
+  // 90 bolas: 3 filas de 5, sin columnas vacías
+  let rows;do{rows=[0,1,2].map(()=>pick(range(0,8),5))}while(range(0,8).some(k=>!rows.some(r=>r.includes(k))));
+  c.length=27;c.fill(0);
+  for(let k=0;k<9;k++){const rs=[0,1,2].filter(r=>rows[r].includes(k));pick(range(k*10||1,k===8?90:k*10+9),rs.length).forEach((n,i)=>c[rs[i]*9+k]=n)}
+  return c;
+}
+const card=()=>S.cards[S.mode]||(S.cards[S.mode]=Array(S.mode===75?25:27).fill(0));
+function cell(n){const on=S.called.includes(n);return `<button data-n="${n}" aria-pressed="${on}" class="${on?'on':''}${n===fresh?' new':''}">${n}</button>`}
+function draw(){
+  const m=S.mode,c=S.called,l=c[c.length-1];
+  $('last').innerHTML=l?(m===75?`<small>${letter(l)}</small>`:'')+l:'–';
+  $('prev').innerHTML=c.length>1?'<span>Antes</span>'+c.slice(-7,-1).reverse().map(n=>`<i>${letter(n)} ${n}</i>`).join(''):`<span>${c.length?'Primer número de la partida':'Aún no han cantado números'}</span>`;
+  $('count').textContent=`${c.length} de ${m}`;
+  $('tB').setAttribute('aria-pressed',S.tab==='B');$('tC').setAttribute('aria-pressed',S.tab==='C');
+  $('board').hidden=S.tab!=='B';$('cw').hidden=S.tab!=='C';
+  $('board').className='b'+m;
+  $('board').innerHTML=m===75?[0,1,2,3,4].map(k=>`<div class="h">${'BINGO'[k]}</div>`+range(k*15+1,k*15+15).map(cell).join('')).join(''):range(1,90).map(cell).join('');
+  if(!(document.activeElement&&document.activeElement.closest('#card input')))drawCard();$('undo').disabled=!hist.length;$('undo').style.opacity=hist.length?1:.5;
+  $('mode').value=m;$('dig').checked=S.dig;fresh=0;save();if(role==='host')send();
+}
+function drawCard(){
+  const m=S.mode,k=card(),nums=k.filter(Boolean),show=editing||!nums.length;
+  $('card').className='c'+m;
+  $('card').innerHTML=(m===75?[...'BINGO'].map(x=>`<div class="h">${x}</div>`).join(''):'')+k.map((n,i)=>
+    m===75&&i===12?'<div class="free">Libre</div>':
+    show?`<input id="k${i}" data-i="${i}" inputmode="numeric" maxlength="2" aria-label="Casilla ${i+1}" value="${n||''}">`:
+    n?cell(n):'<div class="none"></div>').join('');
+  $('edit').textContent=show?'Guardar cartón':'Editar cartón';$('rand').hidden=!show;
+  const f=nums.filter(n=>!S.called.includes(n)).length;
+  $('left').textContent=show?'Escribe los números de tu cartón.':f?`Te faltan ${f} para cartón lleno`:'¡Bingo! Cartón lleno';
+}
+const tap=e=>{const b=e.target.closest('[data-n]');if(!b)return;if(role==='guest')return say('En esta sala solo marca quien dirige. Tu cartón se marca solo.');const n=+b.dataset.n,on=!S.called.includes(n);setN(n,on);draw();document.querySelector((S.tab==='B'?'#board':'#card')+` [data-n="${n}"]`)?.focus({preventScroll:true})};
+$('board').onclick=tap;$('card').onclick=tap;
+$('card').oninput=e=>{const i=+e.target.dataset.i,n=+e.target.value.replace(/\D/g,'');
+  const bad=n>S.mode||n&&card().some((x,j)=>x===n&&j!==i);e.target.classList.toggle('err',!!bad);card()[i]=bad?0:n;save();
+  if(bad)$('left').textContent=`${n} está repetido o pasa de ${S.mode}`;};
+$('edit').onclick=()=>{editing=!(editing||!card().some(Boolean));document.activeElement?.blur();drawCard()};
+$('rand').onclick=()=>{S.cards[S.mode]=randomCard();editing=false;draw()};
+$('tB').onclick=()=>{S.tab='B';draw()};$('tC').onclick=()=>{S.tab='C';draw()};
+$('undo').onclick=undo;
+let arm=0;
+$('reset').onclick=()=>{const b=$('reset');if(!arm){b.textContent='Toca otra vez para borrar todo';arm=setTimeout(()=>{arm=0;b.textContent='Nueva partida'},3500);return}
+  clearTimeout(arm);arm=0;b.textContent='Nueva partida';push();S.called=[];draw();say('Partida nueva. Si fue un error, toca Deshacer.')};
+$('mode').onchange=e=>{S.mode=+e.target.value;S.called=[];hist=[];editing=false;draw()};
+$('dig').onchange=e=>{S.dig=e.target.checked;save()};
+
+// ---- Voz ----
+// En la app instalada (APK) la voz llega del reconocedor de Android
+if(window.AndroidVoz){let cur=null;
+  window.SpeechRecognition=class{start(){cur=this;AndroidVoz.start(this.lang)}stop(){AndroidVoz.stop()}};
+  window.vozTexto=(t,f)=>cur?.onresult?.({results:[Object.assign([{transcript:t,confidence:f?.9:0}],{isFinal:f})]});
+  window.vozError=e=>cur?.onerror?.({error:e});
+  window.vozFin=()=>cur?.onend?.();
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false,done={},timer=0,text='',lang='es-CO',quick=0,t0=0,worked=false,lock=null,lastVoice=0;
+const OPEN=window.AndroidVoz?'No pude usar el micrófono. Permítelo en Ajustes, Aplicaciones, Bingo al oído, Permisos, y revisa que la app de Google esté activa.':'El micrófono no está disponible aquí. Abre esta página en Chrome (Android) o Safari (iPad), con tu sesión de Claude iniciada, y permite el micrófono. Mientras tanto puedes marcar tocando.';
+function commit(){
+  clearTimeout(timer);const ops=parse(text,S.mode,S.dig),now={};let heard=[];
+  for(const o of ops){
+    const k=o.undo?'u':(o.off?'-':'+')+o.n;now[k]=(now[k]||0)+1;
+    if(now[k]<=(done[k]||0))continue;done[k]=now[k];
+    if(o.undo){if(hist.length)S.called=hist.pop();heard.push('deshecho');continue}
+    // "treinta" ... "y cinco": corrige el 30 que se había adelantado
+    if(!o.off&&lastVoice&&lastVoice%10===0&&o.n>lastVoice&&o.n<lastVoice+10&&!ops.some(q=>q.n===lastVoice)){setN(lastVoice,false)}
+    const ch=setN(o.n,!o.off);if(!o.off)lastVoice=ch?o.n:0;
+    heard.push((o.off?'quité el ':'')+letter(o.n)+' '+o.n);
+  }
+  if(heard.length){draw();say('Escuché: '+heard.join(', '))}
+}
+function ui(){$('mic').className=listening?'on':'';$('mic').setAttribute('aria-pressed',listening);$('mic').textContent=listening?'Escuchando. Toca para pausar':'Escuchar los números'}
+function stop(m,bad){listening=false;try{rec&&rec.stop()}catch(e){}ui();if(m)say(m,bad);if(lock){lock.release().catch(()=>{});lock=null}}
+function begin(){
+  const r=rec=new SR();r.lang=lang;r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+  done={};text='';lastVoice=0;t0=Date.now();
+  r.onresult=e=>{
+    if(r!==rec)return;worked=true;quick=0;
+    const a=[];let fin=true;
+    for(let i=0;i<e.results.length;i++){const x=e.results[i];a.push(x[0].transcript);if(!x.isFinal||!x[0].confidence)fin=false}
+    text=joinResults(a);clearTimeout(timer);timer=setTimeout(commit,fin?120:750);
+    if(listening)say('… '+text.slice(-60));
+  };
+  r.onerror=e=>{
+    if(r!==rec)return;
+    if(e.error==='language-not-supported'&&lang!=='es-ES'){lang='es-ES';return}
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')stop(worked?'El micrófono se pausó. Toca el botón para seguir.':OPEN,true);
+    else if(e.error==='audio-capture')stop('No encuentro el micrófono. Revisa que otra app no lo esté usando.',true);
+    else if(e.error==='network')stop('El reconocimiento de voz necesita internet. Revisa la conexión y toca de nuevo.',true);
+  };
+  r.onend=()=>{
+    if(r!==rec)return;commit();if(!listening)return;
+    quick=Date.now()-t0<1000?quick+1:0;
+    if(quick>5)return stop('El reconocimiento de voz se está cerrando solo. Toca el botón para intentarlo de nuevo.',true);
+    setTimeout(()=>{if(listening&&r===rec)begin()},200);
+  };
+  try{r.start()}catch(e){stop('No pude abrir el micrófono. Toca de nuevo.',true)}
+}
+$('mic').onclick=()=>{
+  if(listening){commit();return stop('En pausa. Toca un número para marcarlo o desmarcarlo.')}
+  if(!SR)return say(OPEN,true);
+  listening=true;quick=0;ui();say('Escuchando…');begin();
+  try{navigator.wakeLock?.request('screen').then(l=>{lock=l}).catch(()=>{})}catch(e){}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&listening){commit();stop('Se pausó al salir de la pantalla. Toca el botón para seguir.')}});
+
+// ---- Salas ----
+// La sala viaja por dos servidores MQTT públicos a la vez. Quien dirige firma cada
+// mensaje y el número de sala sale de su clave, así nadie más puede cantar números en ella.
+const BROKERS=window.__brokers||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const HK=KEY+'-sala',enc=new TextEncoder(),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const EC={name:'ECDSA',namedCurve:'P-256'},SG={name:'ECDSA',hash:'SHA-256'};
+const me=Math.random().toString(36).slice(2,12),pretty=c=>c.slice(0,4)+' '+c.slice(4);
+let code='',keys=null,pub='',clients=[],seq=0,lastSeq=0,seen=new Map(),beat=0,lastMsg=0,ended=false,people=0;
+const topic=x=>`bingo-al-oido/v1/${code}/${x}`,online=()=>clients.some(c=>c.connected);
+async function codeOf(k){const h=new DataView(await crypto.subtle.digest('SHA-256',un64(k)));return String(h.getUint32(0)*65536+h.getUint16(4)).slice(-8).padStart(8,'0')}
+function connect(){
+  clients=BROKERS.map(u=>{
+    const c=mqtt.connect(u,{clientId:'bingo'+me+Math.random().toString(36).slice(2,6),reconnectPeriod:3000,connectTimeout:9000,keepalive:30,clean:true});
+    c.on('connect',()=>{if(!clients.includes(c))return;c.subscribe(topic(role==='host'?'hola':'estado'));role==='host'?send():c.publish(topic('hola'),me);roomUI()});
+    c.on('message',(t,p)=>{if(clients.includes(c))role==='host'?hello(p.toString()):receive(p.toString())});
+    c.on('close',()=>roomUI());c.on('error',()=>{});return c});
+  clearInterval(beat);beat=setInterval(()=>{
+    if(role==='host'){for(const[k,t]of seen)if(Date.now()-t>45000)seen.delete(k);send()}
+    else clients.forEach(c=>c.connected&&c.publish(topic('hola'),me));
+    roomUI()},12000);
+}
+function hello(id){if(!/^[a-z0-9]{4,12}$/.test(id)||seen.size>999)return;const nw=!seen.has(id);seen.set(id,Date.now());if(nw){send();roomUI()}}
+async function send(end){
+  if(role!=='host')return;seq=Math.max(seq+1,Date.now());
+  const cs=clients,tp=topic('estado'),d=JSON.stringify({c:code,seq,mode:S.mode,called:S.called,n:seen.size,end:!!end});
+  const s=b64(await crypto.subtle.sign(SG,keys.privateKey,enc.encode(d))),m=JSON.stringify({d,k:pub,s});
+  cs.forEach(c=>c.connected&&c.publish(tp,m,{retain:true}));
+}
+async function receive(txt){
+  try{
+    if(txt.length>4000)return;const m=JSON.parse(txt),my=code;
+    if(await codeOf(m.k)!==my)return;
+    const k=await crypto.subtle.importKey('raw',un64(m.k),EC,false,['verify']);
+    if(!await crypto.subtle.verify(SG,k,un64(m.s),enc.encode(m.d)))return;
+    const d=JSON.parse(m.d);if(role!=='guest'||code!==my||d.c!==my||!(d.seq>lastSeq))return;
+    lastSeq=d.seq;lastMsg=Date.now();ended=!!d.end;people=+d.n||0;
+    const mode=d.mode===90?90:75,called=[...new Set(d.called)].filter(n=>Number.isInteger(n)&&n>=1&&n<=mode);
+    if(mode!==S.mode||called.join()!==S.called.join()){
+      const l=called[called.length-1],add=called.length>S.called.length;
+      if(mode!==S.mode)editing=false;
+      S.mode=mode;S.called=called;fresh=add?l:0;draw();
+      if(add)say('Salió '+letter(l)+' '+l);else say('Quien dirige corrigió el tablero.');
+    }
+    roomUI();
+  }catch(e){}
+}
+function drop(){clearInterval(beat);const cs=clients;clients=[];cs.forEach(c=>c.end())}
+function ready(){if(window.mqtt&&window.crypto?.subtle)return true;say('Las salas necesitan la página en una dirección https y un navegador actualizado.',true);return false}
+async function host(saved){
+  if(!ready())return;
+  try{
+    if(saved){const p=await crypto.subtle.importKey('jwk',saved.jwk,EC,true,['sign']);keys={privateKey:p};pub=saved.pub}
+    else{keys=await crypto.subtle.generateKey(EC,true,['sign','verify']);pub=b64(await crypto.subtle.exportKey('raw',keys.publicKey));
+      try{localStorage.setItem(HK,JSON.stringify({pub,jwk:await crypto.subtle.exportKey('jwk',keys.privateKey)}))}catch(e){}}
+    code=await codeOf(pub);
+  }catch(e){return say('No pude crear la sala. Intenta de nuevo.',true)}
+  role='host';seen.clear();connect();roomUI();
+}
+function join(c){
+  if(!ready())return;
+  if(role)leave(true);if(listening)stop();
+  own={called:S.called,mode:S.mode};S.called=[];hist=[];role='guest';code=c;lastSeq=0;lastMsg=0;ended=false;people=0;
+  if(location.hash!=='#sala-'+c)history.replaceState(null,'','#sala-'+c);
+  draw();say('Entrando a la sala…');connect();roomUI();
+}
+async function leave(quiet){
+  if(role==='host'){const p=send(true),cs=clients;role='';clients=[];clearInterval(beat);await p;setTimeout(()=>cs.forEach(c=>c.end()),600);try{localStorage.removeItem(HK)}catch(e){}}
+  else if(role==='guest'){drop();role='';Object.assign(S,own);own=null;hist=[];if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
+  if(!quiet){draw();roomUI();say('Saliste de la sala.')}
+}
+const webBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:/^https:\/\/\S+$/.test(S.web||'')?S.web.split('#')[0]:'';
+function roomUI(){
+  const g=role==='guest',h=role==='host',on=!!role;
+  $('mic').hidden=g;$('live').hidden=!g;$('foot').hidden=g;$('tips').hidden=g;
+  $('rnew').hidden=on;$('rform').hidden=on;$('code').hidden=!on;$('rwa').hidden=!on;$('rout').hidden=!on;
+  const base=webBase(),link=base?base+'#sala-'+code:'';
+  $('rcopy').hidden=!on;$('rcopy').textContent=link?'Copiar enlace':'Copiar número';
+  $('rweb').hidden=!h||/^https?:$/.test(location.protocol);
+  if(!on){$('rtxt').innerHTML='<b>Juega con más personas.</b> Crea una sala y comparte el enlace, o entra con un número de sala.';return}
+  $('code').textContent=pretty(code);$('rout').textContent=h?'Cerrar sala':'Salir';
+  const msg=`Sigue el bingo en vivo. Sala ${pretty(code)}`+(link?`\n${link}`:'');
+  $('rwa').href='https://wa.me/?text='+encodeURIComponent(msg);$('rcopy').dataset.t=link||pretty(code);
+  const p=h?seen.size:people,who=p===1?'1 persona sigue el juego':`${p} personas siguen el juego`;
+  $('rtxt').textContent=!online()?'Conectando…':h?'Diriges la sala. '+(p?who[0].toUpperCase()+who.slice(1)+'.':'Comparte el enlace para que entren.'):'Estás en la sala.'+(p?' '+who[0].toUpperCase()+who.slice(1)+'.':'');
+  if(g)$('live').textContent=ended?'La sala se cerró':!online()?'Conectando…':!lastMsg?'Esperando a quien dirige la sala':Date.now()-lastMsg>40000?'Sin señal de quien dirige':'En vivo: los números se marcan solos';
+}
+$('rnew').onclick=()=>host();
+$('rform').onsubmit=e=>{e.preventDefault();const c=($('rin').value.match(/sala-(\d{8})/)||[])[1]||$('rin').value.replace(/\D/g,'');if(c.length!==8)return say('El número de sala tiene 8 cifras.',true);$('rin').value='';$('rin').blur();join(c)};
+let armR=0;
+$('rout').onclick=()=>{if(role==='host'&&!armR){$('rout').textContent='Toca otra vez para cerrarla';armR=setTimeout(()=>{armR=0;roomUI()},3500);return}clearTimeout(armR);armR=0;leave()};
+$('rcopy').onclick=async()=>{const t=$('rcopy').dataset.t;try{await navigator.clipboard.writeText(t);say('Copiado: '+t)}catch(e){say('Cópialo a mano: '+t)}};
+$('rurl').value=S.web||'';$('rurl').oninput=e=>{S.web=e.target.value.trim();save();roomUI()};
+const fromHash=()=>(location.hash.match(/^#sala-(\d{8})$/)||[])[1];
+async function route(){
+  let sv=null;try{sv=JSON.parse(localStorage.getItem(HK))}catch(e){}
+  const c=fromHash();
+  if(c&&!(sv&&await codeOf(sv.pub).catch(()=>'')===c)){if(c!==code||role!=='guest')join(c)}
+  else if(sv&&!role)host(sv);
+}
+window.addEventListener('hashchange',route);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&role){clients.forEach(c=>{if(!c.connected)c.reconnect();else if(role==='guest')c.publish(topic('hola'),me)});if(role==='host')send();roomUI()}});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+draw();roomUI();route();
+}
+</script></body></html>
